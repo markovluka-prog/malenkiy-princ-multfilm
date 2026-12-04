@@ -1,0 +1,43 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Маленький принц в городской школе</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0f0d1f;--fg:#fff6d8;--ac:#f0c24a}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Helvetica Neue",Arial,sans-serif}
+#wrap{max-width:1280px;margin:0 auto;padding:12px 16px}
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#000}
+#ui{display:flex;gap:12px;align-items:center;margin-top:10px}
+button{background:var(--ac);color:#201a05;border:0;border-radius:8px;padding:8px 16px;font-weight:700;font-size:15px;cursor:pointer}
+input[type=range]{flex:1;accent-color:var(--ac)}
+#tm{min-width:92px;text-align:right;font-variant-numeric:tabular-nums}
+h1{font-size:18px;margin:6px 0 2px} p{margin:0 0 8px;opacity:.75;font-size:13px}
+</style></head><body>
+<div id="wrap"><h1>Маленький принц в городской школе</h1><p>Аня Охотская — сценарист, дизайнер, монтажёр · Марков Лука — 3D-моделирование и создание картинки · 6.6 класс, школа № 1533</p>
+<div id="stage"></div>
+<div id="ui"><button id="pp">▶ Пуск</button><input id="sl" type="range" min="0" max="1000" value="0"><span id="tm">0:00</span></div>
+<audio id="au" src="audio.wav" preload="auto"></audio></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import { THREE } from './lib.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createFilm } from './film.js';
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1280), H = +(q.get('h') || 720);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+const film = createFilm(renderer, W, H);
+{ const pm = new THREE.PMREMGenerator(renderer); film.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
+document.getElementById('stage').appendChild(film.out);
+window.film = film; window.renderer = renderer;
+window.renderFrame = i => { film.renderAt(i / film.FPS); return true; };
+window.getFrame = () => film.out.toDataURL('image/jpeg', 0.93).split(',')[1];
+window.TOTAL = Math.round(film.T_END * film.FPS);
+const au = document.getElementById('au'), sl = document.getElementById('sl'), pp = document.getElementById('pp'), tm = document.getElementById('tm');
+let t = 0, playing = false, last = 0;
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function draw() { film.renderAt(t); sl.value = t / film.T_END * 1000; tm.textContent = fmt(t) + ' / ' + fmt(film.T_END); }
+function loop(ts) { if (playing) { const dt = (ts - last) / 1000; last = ts; t += dt; if (au && !au.paused && Math.abs(au.currentTime - t) < 0.3) t = au.currentTime; if (t >= film.T_END) { t = 0; playing = false; pp.textContent = '▶ Пуск'; au.pause(); } draw(); } requestAnimationFrame(loop); }
+pp.onclick = () => { playing = !playing; pp.textContent = playing ? '⏸ Пауза' : '▶ Пуск'; last = performance.now(); if (playing) { au.currentTime = t; au.play().catch(() => { }); } else au.pause(); };
+sl.oninput = () => { t = sl.value / 1000 * film.T_END; au.currentTime = t; draw(); };
+draw(); window.READY = true; if (!q.get('render')) requestAnimationFrame(loop);
+</script></body></html>

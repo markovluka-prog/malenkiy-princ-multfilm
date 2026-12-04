@@ -1,0 +1,19 @@
+<!doctype html><html><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE} from './lib.js'; import * as C from './chars.js';
+const q=new URLSearchParams(location.search); const who=+q.get('c')||0, view=q.get('v')||'full';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(960,540); document.body.appendChild(r.domElement);
+r.shadowMap.enabled=true; r.outputColorSpace=THREE.SRGBColorSpace;
+const s=new THREE.Scene(); s.background=new THREE.Color(0xcfd8e0);
+s.add(new THREE.HemisphereLight(0xffffff,0xcdb89a,0.9)); const d=new THREE.DirectionalLight(0xfff0dc,1.4); d.position.set(3,6,5); d.castShadow=true; d.shadow.bias=-0.0008; d.shadow.normalBias=0.04; d.shadow.mapSize.set(2048,2048); s.add(d);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,10),new THREE.MeshStandardMaterial({color:0xcccccc})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; s.add(fl);
+const mk=[()=>C.makePrince(),()=>C.makePilot(),()=>C.makeTeacher(),()=>C.makeGirlGlasses(),()=>C.makeGirlBraids(),()=>C.makeBully(0),()=>C.makeBully(1),()=>C.makeKid(1),()=>C.makeKid(2)];
+const cam=new THREE.PerspectiveCamera(30,16/9,.1,100);
+let t0=performance.now();
+if(view==='line'){ const list=mk.map(f=>f()); list.forEach((c,i)=>{c.root.position.set(-6.4+i*1.6,0,0); s.add(c.root); c.p.smile=.6; c.apply(1);}); cam.position.set(-3,1.2,11); cam.lookAt(-3,.9,0); }
+else { const c=mk[who](); s.add(c.root); c.p.smile=+(q.get('sm')||.6); c.p.open=+(q.get('open')||0); c.p.hand=+(q.get('hand')||0); c.p.look=[+(q.get('lx')||0),0]; c.p.aL=[0,.3,1.2]; c.apply(1); const sc=c.o.scale;
+  const ry=+(q.get('ry')||0.4); c.root.rotation.y=ry;
+  if(view==='full'){cam.position.set(0,.9*sc,5.2*sc);cam.lookAt(0,.8*sc,0);} else if(view==='face'){ c.head.updateWorldMatrix(true,false); const p=new THREE.Vector3(); c.head.getWorldPosition(p); cam.position.set(p.x+Math.sin(ry)*1.1*sc,p.y,p.z+Math.cos(ry)*1.1*sc); cam.lookAt(p);} else if(view==='back'){ c.root.rotation.y=Math.PI+.4; cam.position.set(0,.9*sc,3.4*sc);cam.lookAt(0,.7*sc,0);} else if(view==='hand'){ c.armL.hand.updateWorldMatrix(true,false); const p=new THREE.Vector3(); c.armL.hand.getWorldPosition(p); cam.position.set(p.x+.5,p.y+.1,p.z+.7); cam.lookAt(p);} else if(view==='feet'){cam.position.set(1.3,.35,1.6);cam.lookAt(0,.2,0);} }
+r.render(s,cam); window.MS=performance.now()-t0; window.READY=true;
+</script></body></html>

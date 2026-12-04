@@ -1,0 +1,14 @@
+<!doctype html><html><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {THREE} from './lib.js'; import * as C from './chars.js';
+const r=new THREE.WebGLRenderer({antialias:true}); r.setSize(1280,720); document.body.appendChild(r.domElement);
+r.shadowMap.enabled=true;
+const s=new THREE.Scene(); s.background=new THREE.Color(0xcfe3f0);
+s.add(new THREE.HemisphereLight(0xffffff,0xb09a80,1.0)); const d=new THREE.DirectionalLight(0xffffff,1.6); d.position.set(3,6,5); d.castShadow=true; d.shadow.bias=-0.0008; d.shadow.normalBias=0.04; d.shadow.mapSize.set(2048,2048); s.add(d);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,10),new THREE.MeshToonMaterial({color:0xdddddd})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; s.add(fl);
+const list=[C.makePrince(),C.makePilot(),C.makeTeacher(),C.makeGirlGlasses(),C.makeGirlBraids(),C.makeBully(0),C.makeBully(1),C.makeKid(1),C.makeKid(2)];
+list.forEach((c,i)=>{c.root.position.set(-6.4+i*1.6,0,0); s.add(c.root); c.p.smile=.6; if(i==1){c.p.aL=[0,1.4,1.7];c.p.aR=[0,-1.4,1.7];} c.apply(1); });
+const cam=new THREE.PerspectiveCamera(30,16/9,.1,100); cam.position.set(-3,1.2,11); cam.lookAt(-3,.9,0);
+r.render(s,cam); window.READY=true;
+</script></body></html>
