@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core'; import { serve } from './server.mjs'; im
 const [,, W, H, s, e, dir, port] = process.argv;
 fs.mkdirSync(dir, { recursive: true });
 const srv = await serve(+port);
-const b = await puppeteer.launch({ executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:'new', args:['--use-angle=metal','--ignore-gpu-blocklist','--no-sandbox'], defaultViewport:{width:+W,height:+H}, protocolTimeout: 600000 });
+const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:'new', args:[process.env.CHROME ? '--enable-unsafe-swiftshader' : '--use-angle=metal','--ignore-gpu-blocklist','--no-sandbox'], defaultViewport:{width:+W,height:+H}, protocolTimeout: 600000 });
 const p = await b.newPage(); p.on('pageerror', e=>console.log('[err]', e.message));
 await p.goto(`http://localhost:${port}/index.html?render=1&w=${W}&h=${H}`, {waitUntil:'load'}); await p.waitForFunction('window.READY===true',{timeout:120000});
 const t0 = Date.now();

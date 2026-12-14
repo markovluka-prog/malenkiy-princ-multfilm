@@ -638,7 +638,7 @@ export function createFilm(renderer, W = 1920, H = 1080) {
     ]);
   };
 
-  // ---- S7: Принц засыпает → поющая роза + титры ----
+  // ---- S7: Принц засыпает → поющая роза ----
   function songState(lt) {
     const st = { amp: 0, vow: 'a', midi: 64, long: false, u: 0, len: 0 };
     for (const [n0, d, m, v] of SONG) { if (lt >= n0 && lt < n0 + d + 0.08) { const u = lt - n0; st.amp = Math.min(1, u / 0.06) * (1 - smooth(ramp(u, d - 0.08, d + 0.08))) * (0.82 + 0.18 * Math.sin(u * 34)); st.vow = v; st.midi = m; st.len = d; st.u = u; st.long = d > 0.9; break; } }
@@ -658,7 +658,7 @@ export function createFilm(renderer, W = 1920, H = 1080) {
     } else {
       roseSet.g.visible = true; setBG(0x0b0d2e);
       roseSet.update(lt, songState(lt), t);
-      camShots(lt, [sh(37, [1.9, 1.9, 6.4], [1.5, 1.95, 5.2], [1.9, 1.85, 0], [1.6, 1.85, 0], 40, 38)]);
+      camShots(lt, [sh(37, [0.3, 1.9, 6.4], [0.0, 1.95, 5.2], [0.0, 1.85, 0], [0.0, 1.85, 0], 40, 38)]);
     }
   };
 
@@ -684,15 +684,6 @@ export function createFilm(renderer, W = 1920, H = 1080) {
     const a = smooth(ramp(lt, 0.2, 1.0)) * (1 - smooth(ramp(lt, d - 0.35, d)));
     centerText(c, 'Маленький принц', H * 0.3, H * 0.12, '#ffe9a0', a);
     centerText(c, 'в городской школе', H * 0.42, H * 0.075, '#fff6d8', smooth(ramp(lt, 0.7, 1.4)) * (1 - smooth(ramp(lt, d - 0.35, d))), '500');
-  }
-  function drawCredits(c, lt, d) {
-    stars(c, lt + 5, W, H);
-    const card = (a, b, fn) => { const al = smooth(ramp(lt, a, a + 0.5)) * (1 - smooth(ramp(lt, b - 0.5, b))); if (al > 0) fn(al); };
-    card(0, 2.4, al => { centerText(c, 'Маленький принц в городской школе', H * 0.4, H * 0.07, '#ffe9a0', al); centerText(c, 'по мотивам сказки Антуана де Сент-Экзюпери', H * 0.5, H * 0.04, '#fff6d8', al, '400'); });
-    card(2.4, 5.6, al => { centerText(c, 'АВТОРЫ', H * 0.2, H * 0.045, '#ffcf6a', al, '600');
-      centerText(c, 'Аня Охотская', H * 0.33, H * 0.08, '#fff6d8', al); centerText(c, 'сценарист · дизайнер · монтажёр', H * 0.40, H * 0.04, '#d9d2f2', al, '400');
-      centerText(c, 'Марков Лука', H * 0.53, H * 0.08, '#fff6d8', al); centerText(c, '3D-моделирование · создание картинки', H * 0.60, H * 0.04, '#d9d2f2', al, '400'); });
-    card(5.6, d + 1, al => { centerText(c, '6.6 класс · школа № 1533', H * 0.44, H * 0.06, '#fff6d8', al); centerText(c, 'Конец', H * 0.56, H * 0.1, '#ffe9a0', al); });
   }
 
   // ---------- subtitles ----------
@@ -732,7 +723,7 @@ export function createFilm(renderer, W = 1920, H = 1080) {
   }
 
 
-  // ---------- S7 overlays: Z-Z-Z, вспышка перехода, титры рядом с розой ----------
+  // ---------- S7 overlays: Z-Z-Z, вспышка перехода ----------
   const _v = V(0, 0, 0);
   function drawS7(c, lt, dur) {
     if (lt < 5.8) {
@@ -741,13 +732,6 @@ export function createFilm(renderer, W = 1920, H = 1080) {
     }
     const fl = lt < 5.8 ? smooth(ramp(lt, 4.7, 5.8)) : 1 - smooth(ramp(lt, 5.8, 6.9));
     if (fl > 0) { const g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, H); g.addColorStop(0, `rgba(255,243,200,${fl * 0.96})`); g.addColorStop(1, `rgba(255,190,150,${fl * 0.9})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-    if (lt < 6.6) return;
-    // титры справа от розы
-    const x0 = W * 0.56, card = (a, b, fn) => { const al = smooth(ramp(lt, a, a + 0.7)) * (1 - smooth(ramp(lt, b - 0.7, b))); if (al > 0.01) fn(al); };
-    const L = (s, y, size, col, al, wt = '700') => { c.save(); c.globalAlpha = al; c.textAlign = 'left'; c.font = `${wt} ${size}px ${FONT}`; c.fillStyle = col; c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = size * 0.25; c.fillText(s, x0, y); c.restore(); };
-    card(7.0, 15.4, al => { L('Маленький принц', H * 0.36, H * 0.072, '#ffe9a0', al); L('в городской школе', H * 0.45, H * 0.072, '#ffe9a0', al); L('по мотивам сказки', H * 0.56, H * 0.036, '#fff6d8', al, '400'); L('Антуана де Сент-Экзюпери', H * 0.61, H * 0.036, '#fff6d8', al, '400'); });
-    card(15.0, 26.4, al => { L('АВТОРЫ', H * 0.26, H * 0.04, '#ffcf6a', al, '600'); L('Аня Охотская', H * 0.39, H * 0.066, '#fff6d8', al); L('сценарист · дизайнер · монтажёр', H * 0.445, H * 0.034, '#d9d2f2', al, '400'); L('Марков Лука', H * 0.58, H * 0.066, '#fff6d8', al); L('3D-моделирование · создание картинки', H * 0.635, H * 0.034, '#d9d2f2', al, '400'); });
-    card(26.0, 37.0, al => { L('6.6 класс', H * 0.38, H * 0.07, '#fff6d8', al); L('школа № 1533', H * 0.47, H * 0.07, '#fff6d8', al); L('Конец', H * 0.64, H * 0.1, '#ffe9a0', al); });
   }
 
   // ---------- master ----------
