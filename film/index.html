@@ -30,7 +30,7 @@ const film = createFilm(renderer, W, H);
 document.getElementById('stage').appendChild(film.out);
 window.film = film; window.renderer = renderer;
 window.renderFrame = i => { film.renderAt(i / film.FPS); return true; };
-window.getFrame = () => film.out.toDataURL('image/jpeg', 0.93).split(',')[1];
+window.getFrame = () => film.out.toDataURL('image/png').split(',')[1];
 window.TOTAL = Math.round(film.T_END * film.FPS);
 const au = document.getElementById('au'), sl = document.getElementById('sl'), pp = document.getElementById('pp'), tm = document.getElementById('tm');
 let t = 0, playing = false, last = 0;

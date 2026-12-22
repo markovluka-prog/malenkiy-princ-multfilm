@@ -696,7 +696,7 @@ export function createFilm(renderer, W = 1920, H = 1080) {
     const lh = fs * 1.25, bh = lines.length * lh + fs * 1.5, bw = Math.max(...lines.map(l => c.measureText(l).width)) + fs * 1.6;
     const x = W / 2 - bw / 2, y = H - bh - H * 0.05; c.globalAlpha = a * 0.78; c.fillStyle = '#14122a'; c.beginPath(); c.roundRect(x, y, bw, bh, fs * 0.5); c.fill(); c.globalAlpha = a;
     c.textAlign = 'left'; c.fillStyle = NAMECOL[s[3].split(' (')[0]] || '#fff'; c.font = `700 ${Math.round(fs * 0.62)}px ${FONT}`; c.fillText(s[3], x + fs * 0.8, y + fs * 0.9);
-    c.fillStyle = '#ffffff'; c.font = `${s[3].includes('за кадром') ? 'italic ' : ''}600 ${fs}px ${FONT}`; lines.forEach((l, i) => c.fillText(l, x + fs * 0.8, y + fs * 1.0 + (i + 1) * lh - fs * 0.15)); c.globalAlpha = 1;
+    c.fillStyle = '#ffffff'; c.font = `${s[0] === 's6' ? 'italic ' : ''}600 ${fs}px ${FONT}`; lines.forEach((l, i) => c.fillText(l, x + fs * 0.8, y + fs * 1.0 + (i + 1) * lh - fs * 0.15)); c.globalAlpha = 1;
   }
   function comicText(c, s, x, y, size, rot, a, col = '#ffec6a') { c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(rot); c.font = `900 ${size}px ${FONT}`; c.textAlign = 'center'; c.lineWidth = size * 0.16; c.strokeStyle = '#7a1f12'; c.lineJoin = 'round'; c.strokeText(s, 0, 0); c.fillStyle = col; c.fillText(s, 0, 0); c.restore(); }
 
